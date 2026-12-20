@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+*-lock.json
+*-lock.*
+*.lock
+*.env
+volumes/
+dist/
+.pnpm-store/
+/milvus-test/node_modules

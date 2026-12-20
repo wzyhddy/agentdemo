@@ -1,0 +1,269 @@
+import { config } from "dotenv";
+config({ path: new URL("../../.env", import.meta.url) });
+import { parse } from 'path';
+import { MilvusClient, DataType, MetricType, IndexType } from '@zilliz/milvus2-sdk-node';
+import { OpenAIEmbeddings } from "@langchain/openai";
+import { EPubLoader } from "@langchain/community/document_loaders/fs/epub";
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+
+const COLLECTION_NAME = 'ebook_collection';
+const VECTOR_DIM = 1024;
+const CHUNK_SIZE = 500;
+const EPUB_FILE = './天龙八部.epub';
+const EMBED_BATCH_SIZE = 16; // 每次请求最多送这么多片段（硅基流动上限 32，留余量）
+const EMBED_MAX_RETRIES = 5; // 单批请求失败时的重试次数
+
+const BOOK_NAME = parse(EPUB_FILE).name;
+
+const embeddings = new OpenAIEmbeddings({
+    apiKey: process.env.EMBEDDINGS_API_KEY,
+    model: process.env.EMBEDDINGS_MODEL_NAME, // "BAAI/bge-m3"
+    temperature: 0,
+    batchSize: EMBED_BATCH_SIZE,
+    configuration: {
+        baseURL: process.env.EMBEDDINGS_BASE_URL
+    },
+    check_embedding_ctx_length: false, // ✅ 新增
+});
+
+
+
+// 初始化 Milvus 客户端
+const client = new MilvusClient({
+    address: 'localhost:19530'
+});
+
+
+/**
+ * 获取一组文本的向量嵌入（带重试）
+ * 硅基流动的 bge-m3 偶尔会返回 400 / code 20015（The parameter is invalid），
+ * 属于偶发/并发限流，重试 + 退避即可通过。
+ */
+async function getEmbeddingsWithRetry(texts) {
+    let lastError;
+    for (let attempt = 1; attempt <= EMBED_MAX_RETRIES; attempt++) {
+        try {
+            return await embeddings.embedDocuments(texts);
+        } catch (error) {
+            lastError = error;
+            const code = error?.code ?? error?.error?.code;
+            const status = error?.status;
+            const retryable = status === 429 || status >= 500 || code === 20015 || status === 400;
+            if (!retryable || attempt === EMBED_MAX_RETRIES) break;
+
+            const delay = 1000 * 2 ** (attempt - 1); // 1s, 2s, 4s, 8s
+            console.warn(`  向量接口返回 ${status}/${code}，${delay}ms 后重试 (${attempt}/${EMBED_MAX_RETRIES})...`);
+            await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+    }
+    throw lastError;
+}
+
+/**
+ * 该章节是否已经插入过（用于断点续跑，避免重复插入）
+ */
+async function chapterAlreadyInserted(bookId, chapterNum) {
+    const res = await client.query({
+        collection_name: COLLECTION_NAME,
+        filter: `book_id == "${bookId}" and chapter_num == ${chapterNum}`,
+        output_fields: ['id'],
+        limit: 1,
+    });
+    return (res.data?.length ?? 0) > 0;
+}
+
+
+/**
+ * 创建或获取集合
+ */
+async function ensureCollection(bookId) {
+    try {
+        // 检查集合是否存在
+        const hasCollection = await client.hasCollection({
+            collection_name: COLLECTION_NAME
+        });
+
+        if (!hasCollection.value) {
+            console.log('创建集合...');
+            await client.createCollection({
+                collection_name: COLLECTION_NAME,
+                fields: [
+                    { name: 'id', data_type: DataType.VarChar, max_length: 100, is_primary_key: true },
+                    { name: 'book_id', data_type: DataType.VarChar, max_length: 100 },
+                    { name: 'book_name', data_type: DataType.VarChar, max_length: 200 },
+                    { name: 'chapter_num', data_type: DataType.Int32 },
+                    { name: 'index', data_type: DataType.Int32 },
+                    { name: 'content', data_type: DataType.VarChar, max_length: 10000 },
+                    { name: 'vector', data_type: DataType.FloatVector, dim: VECTOR_DIM }
+                ]
+            });
+            console.log('✓ 集合创建成功');
+
+            // 创建索引
+            console.log('创建索引...');
+            await client.createIndex({
+                collection_name: COLLECTION_NAME,
+                field_name: 'vector',
+                index_type: IndexType.IVF_FLAT,
+                metric_type: MetricType.COSINE,
+                params: { nlist: 1024 }
+            });
+            console.log('✓ 索引创建成功');
+        }
+
+        // 确保集合已加载
+        try {
+            await client.loadCollection({ collection_name: COLLECTION_NAME });
+            console.log('✓ 集合已加载');
+        } catch (error) {
+            console.log('✓ 集合已处于加载状态');
+        }
+
+    } catch (error) {
+        console.error('创建集合时出错:', error.message);
+        throw error;
+    }
+}
+
+/**
+ * 将文档块批量插入到 Milvus（流式处理）
+ */
+async function insertChunksBatch(chunks, bookId, chapterNum) {
+    try {
+        if (chunks.length === 0) {
+            return 0;
+        }
+
+        // 分批生成向量：每批 EMBED_BATCH_SIZE 个片段，一次请求搞定，失败自动重试
+        const insertData = [];
+        for (let start = 0; start < chunks.length; start += EMBED_BATCH_SIZE) {
+            const batch = chunks.slice(start, start + EMBED_BATCH_SIZE);
+            const vectors = await getEmbeddingsWithRetry(batch);
+            batch.forEach((chunk, i) => {
+                const chunkIndex = start + i;
+                insertData.push({
+                    id: `${bookId}_${chapterNum}_${chunkIndex}`,
+                    book_id: bookId,
+                    book_name: BOOK_NAME,
+                    chapter_num: chapterNum,
+                    index: chunkIndex,
+                    content: chunk,
+                    vector: vectors[i]
+                });
+            });
+        }
+
+        // 批量插入到 Milvus
+        const insertResult = await client.insert({
+            collection_name: COLLECTION_NAME,
+            data: insertData
+        });
+
+        return Number(insertResult.insert_cnt) || 0;
+    } catch (error) {
+        console.error(`插入章节 ${chapterNum} 的数据时出错:`, error.message);
+        console.error('错误详情:', error);
+        throw error;
+    }
+}
+
+/**
+ * 加载 EPUB 文件并进行流式处理（边处理边插入）
+ */
+async function loadAndProcessEPubStreaming(bookId) {
+    try {
+        console.log(`\n开始加载 EPUB 文件: ${EPUB_FILE}`);
+
+        // 使用 EPubLoader 加载文件，按章节拆分
+        const loader = new EPubLoader(
+            EPUB_FILE,
+            {
+                splitChapters: true,
+            }
+        );
+
+        const documents = await loader.load();
+        console.log(`✓ 加载完成，共 ${documents.length} 个章节\n`);
+
+        // 创建文本拆分器，拆分到 500 个字符
+        const textSplitter = new RecursiveCharacterTextSplitter({
+            chunkSize: CHUNK_SIZE,
+            chunkOverlap: 50, // 重叠 50 个字符，保持上下文连贯性
+        });
+
+        let totalInserted = 0;
+
+        // 遍历每个章节，进行二次拆分并立即插入
+        for (let chapterIndex = 0; chapterIndex < documents.length; chapterIndex++) {
+            const chapter = documents[chapterIndex];
+            const chapterContent = chapter.pageContent;
+
+            console.log(`处理第 ${chapterIndex + 1}/${documents.length} 章...`);
+
+            // 断点续跑：已插入过的章节直接跳过
+            if (await chapterAlreadyInserted(bookId, chapterIndex + 1)) {
+                console.log(`  已存在，跳过\n`);
+                continue;
+            }
+
+            // 使用 splitter 进行二次拆分
+            const chunks = await textSplitter.splitText(chapterContent);
+
+            console.log(`  拆分为 ${chunks.length} 个片段`);
+
+            if (chunks.length === 0) {
+                console.log(`  跳过空章节\n`);
+                continue;
+            }
+
+            console.log(`  生成向量并插入中...`);
+
+            // 立即生成向量并插入该章节的所有片段
+            const insertedCount = await insertChunksBatch(chunks, bookId, chapterIndex + 1);
+            totalInserted += insertedCount;
+
+            console.log(`  ✓ 已插入 ${insertedCount} 条记录（累计: ${totalInserted}）\n`);
+        }
+
+        console.log(`\n总共插入 ${totalInserted} 条记录\n`);
+        return totalInserted;
+    } catch (error) {
+        console.error('加载 EPUB 文件时出错:', error.message);
+        throw error;
+    }
+}
+/**
+ * 主函数
+ */
+async function main() {
+    try {
+        console.log('='.repeat(80));
+        console.log('电子书处理程序');
+        console.log('='.repeat(80));
+
+        // 连接 Milvus
+        console.log('\n连接 Milvus...');
+        await client.connectPromise;
+        console.log('✓ 已连接\n');
+
+        // 设置 book_id（
+        const bookId = 1;
+
+        // 确保集合存在
+        await ensureCollection(bookId);
+
+        // 加载和处理 EPUB 文件（流式处理，边处理边插入）
+        await loadAndProcessEPubStreaming(bookId);
+
+        console.log('='.repeat(80));
+        console.log('处理完成！');
+        console.log('='.repeat(80));
+
+    } catch (error) {
+        console.error('\n错误:', error.message);
+        console.error(error.stack);
+        process.exit(1);
+    }
+}
+
+main();
