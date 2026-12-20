@@ -8,3 +8,4 @@ volumes/
 dist/
 .pnpm-store/
 /milvus-test/node_modules
+/chat_history.json
