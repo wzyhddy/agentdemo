@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/agentDemo.iml" filepath="$PROJECT_DIR$/.idea/agentDemo.iml" />
+      <module fileurl="file://$USER_HOME$/WebstormProjects/ai-agent-course-code/.idea/ai-agent-course-code.iml" filepath="$USER_HOME$/WebstormProjects/ai-agent-course-code/.idea/ai-agent-course-code.iml" />
     </modules>
   </component>
 </project>
