@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="20d500d8-2348-4202-9aff-d95ae27d7757" name="更改" comment="feat:lce LangChain">
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/.gitattributes" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/.oxlintrc.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/.prettierrc" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/AGENTS.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/nest-cli.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/package.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/pnpm-lock.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/public/sse-test.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/ai/ai.controller.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/ai/ai.module.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/ai/ai.service.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/ai/dto/create-ai.dto.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/ai/dto/update-ai.dto.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/ai/entities/ai.entity.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/app.controller.spec.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/app.controller.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/app.module.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/app.service.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/src/main.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/test/app.e2e-spec.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/tsconfig.build.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/tsconfig.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/vitest.config.e2e.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hello-nest-langchain/vitest.config.ts" afterDir="false" />
+      <change afterPath="$USER_HOME$/WebstormProjects/ai-agent-course-code/.idea/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/hello-nest-langchain" />
+    <option name="ROOT_SYNC" value="SYNC" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;wzyhddy&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/wzyhddy/agentdemo.git&quot;,
+    &quot;accountId&quot;: &quot;a9e729d2-166f-43b1-a7a4-c2038cdc3c77&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="3NjwIoknbzQvHo4j1ZC04jMnubi" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/wzy/Desktop/Cursordemo/agentDemo/hello-nest-langchain",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "pnpm",
+    "settings.editor.selected.configurable": "project.propVCSSupport.DirectoryMappings",
+    "ts.external.directory.path": "/Users/wzy/Desktop/Cursordemo/agentDemo/hello-nest-langchain/node_modules/typescript/lib",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/hello-nest-langchain" />
+      <recent name="$PROJECT_DIR$/memory-test/src/memory" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/runnable-test/src/runnable" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-a71380e98a7c-JavaScript-WS-252.28238.10" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="20d500d8-2348-4202-9aff-d95ae27d7757" name="更改" comment="" />
+      <created>1797773706995</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797773706995</updated>
+      <workItem from="1797773708182" duration="1513000" />
+      <workItem from="1797776873008" duration="295000" />
+      <workItem from="1797815859927" duration="248000" />
+      <workItem from="1797943749950" duration="66000" />
+      <workItem from="1797943830695" duration="7345000" />
+      <workItem from="1798117525091" duration="2675000" />
+    </task>
+    <task id="LOCAL-00001" summary="feat:结构化输出 add">
+      <option name="closed" value="true" />
+      <created>1797943803006</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1797943803006</updated>
+    </task>
+    <task id="LOCAL-00002" summary="feat:promptTemplate">
+      <option name="closed" value="true" />
+      <created>1797948055599</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1797948055599</updated>
+    </task>
+    <task id="LOCAL-00003" summary="feat:runnable">
+      <option name="closed" value="true" />
+      <created>1798034476618</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1798034476618</updated>
+    </task>
+    <task id="LOCAL-00004" summary="feat:lce LangChain">
+      <option name="closed" value="true" />
+      <created>1798117558240</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1798117558240</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <ignored-roots>
+      <path value="$PROJECT_DIR$/memory-test" />
+    </ignored-roots>
+    <MESSAGE value="feat:Rag电子书 and 记忆策略初始化" />
+    <MESSAGE value="feat:结构化输出 add" />
+    <MESSAGE value="feat:promptTemplate" />
+    <MESSAGE value="feat:runnable" />
+    <MESSAGE value="feat:lce LangChain" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat:lce LangChain" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/runnable-test/src/runnable.mjs</url>
+          <line>22</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>
