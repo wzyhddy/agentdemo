@@ -2,7 +2,6 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/hello-nest-langchain" vcs="Git" />
     <mapping directory="$USER_HOME$/WebstormProjects/ai-agent-course-code" vcs="Git" />
   </component>
 </project>
